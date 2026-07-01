@@ -184,7 +184,7 @@ class HECPrepApp {
                 <div class="button-group">
                     ${!isAnswered ? `
                         <button class="btn-primary" onclick="app.submitAnswer()">Soumettre</button>
-                    ` : hasExceededAttempts ? `
+                    ` : (this.lastAnswerCorrect || hasExceededAttempts) ? `
                         <button class="btn-primary" onclick="app.nextQuestion()">Question Suivante</button>
                     ` : `
                         <button class="btn-primary" onclick="app.submitAnswer()">Nouvelle Tentative</button>
