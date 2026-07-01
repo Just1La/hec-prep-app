@@ -278,6 +278,65 @@ class HECPrepApp {
         this.selectedOption = idx;
     }
 
+    // Détection intelligente pour réponses texte libre
+    checkTextAnswer(q) {
+        const userInput = document.getElementById('textAnswer').value.trim().toLowerCase();
+        const correctAnswer = q.correctAnswer.toLowerCase();
+
+        // Normalise une string (minuscule, espaces, accents)
+        const normalize = (str) => {
+            return str
+                .toLowerCase()
+                .replace(/\s+/g, ' ')
+                .trim()
+                .replace(/é|è|ê/g, 'e')
+                .replace(/à|â/g, 'a')
+                .replace(/ï|î/g, 'i')
+                .replace(/ô|ö/g, 'o')
+                .replace(/ù|û/g, 'u');
+        };
+
+        const normalizedUser = normalize(userInput);
+        const normalizedCorrect = normalize(correctAnswer);
+
+        // Cas 1: Match exact ou contenant
+        if (normalizedUser === normalizedCorrect || normalizedCorrect.includes(normalizedUser) || normalizedUser.includes(normalizedCorrect)) {
+            return true;
+        }
+
+        // Cas 2: Réponses multiples (séparées par virgules)
+        // Ex: "Lituanie, Lettonie, Estonie" ou "x = 3, y = 2"
+        const userElements = normalizedUser.split(',').map(s => s.trim()).filter(s => s);
+        const correctElements = normalizedCorrect.split(',').map(s => s.trim()).filter(s => s);
+
+        if (userElements.length > 1 || correctElements.length > 1) {
+            let matches = 0;
+
+            // Compte combien d'éléments corrects sont présents
+            correctElements.forEach(correctElem => {
+                if (userElements.some(userElem =>
+                    userElem.includes(correctElem) || correctElem.includes(userElem) || userElem === correctElem
+                )) {
+                    matches++;
+                }
+            });
+
+            // Accepte si 70% des éléments attendus sont présents
+            const matchPercentage = (matches / correctElements.length);
+            if (matchPercentage >= 0.7) {
+                return true;
+            }
+        }
+
+        // Cas 3: Vérifier mots clés séparés par "ou"
+        if (correctAnswer.includes(' ou ')) {
+            const alternatives = correctAnswer.split(' ou ').map(s => normalize(s.trim()));
+            return alternatives.some(alt => normalizedUser === alt || normalizedUser.includes(alt) || alt.includes(normalizedUser));
+        }
+
+        return false;
+    }
+
     submitAnswer() {
         const q = this.currentQuestion;
         let isCorrect = false;
@@ -289,9 +348,7 @@ class HECPrepApp {
             }
             isCorrect = this.selectedOption === q.correctAnswer;
         } else {
-            const userAnswer = document.getElementById('textAnswer').value.trim().toLowerCase();
-            const correctAnswer = q.correctAnswer.toLowerCase();
-            isCorrect = userAnswer.includes(correctAnswer) || correctAnswer.includes(userAnswer);
+            isCorrect = this.checkTextAnswer(q);
         }
 
         this.questionAttempts++;
