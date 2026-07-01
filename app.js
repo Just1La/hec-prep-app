@@ -155,11 +155,15 @@ class HECPrepApp {
 
                     ${isAnswered ? `
                         <div class="attempts">
-                            ${Array.from({length: Math.max(3, this.questionAttempts)}).map((_, i) => `
-                                <div class="attempt ${i < this.questionAttempts ? (i === 0 ? 'failed' : i === this.questionAttempts - 1 ? 'success' : 'failed') : ''}">
-                                    ${i + 1}
-                                </div>
-                            `).join('')}
+                            ${Array.from({length: Math.max(3, this.questionAttempts)}).map((_, i) => {
+                                const isFinal = i === this.questionAttempts - 1;
+                                const status = (isFinal && this.lastAnswerCorrect) ? 'success' : (i < this.questionAttempts ? 'failed' : '');
+                                return `
+                                    <div class="attempt ${status}">
+                                        ${i + 1}
+                                    </div>
+                                `;
+                            }).join('')}
                         </div>
                     ` : ''}
 
@@ -210,7 +214,8 @@ class HECPrepApp {
                                 optionClass += ' incorrect';
                             }
                         }
-                        const clickHandler = isAnswered ? '' : `onclick="app.selectOption(${idx})"`;
+                        const isQuestionAnsweredCorrectly = isAnswered && this.lastAnswerCorrect;
+                        const clickHandler = isQuestionAnsweredCorrectly ? '' : `onclick="app.selectOption(${idx})"`;
                         const selectedClass = idx === this.selectedOption ? ' selected' : '';
                         return `
                             <div class="${optionClass}${selectedClass}" ${clickHandler} id="option-${idx}">
@@ -221,9 +226,10 @@ class HECPrepApp {
                 </div>
             `;
         } else {
+            const isQuestionAnsweredCorrectly = isAnswered && this.lastAnswerCorrect;
             return `
                 <div class="input-zone">
-                    <input type="text" class="answer-input" id="textAnswer" placeholder="Tapez votre réponse..." ${isAnswered ? 'disabled' : ''} />
+                    <input type="text" class="answer-input" id="textAnswer" placeholder="Tapez votre réponse..." ${isQuestionAnsweredCorrectly ? 'disabled' : ''} />
                 </div>
             `;
         }
