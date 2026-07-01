@@ -1,4 +1,5 @@
-// 100 Questions HEC - Géopolitique + Mathématiques
+// 80 Questions HEC - Géopolitique + Mathématiques
+// 40 Géopolitique + 40 Mathématiques
 // Mélange de QCM et texte libre
 
 const QUESTIONS = [

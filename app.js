@@ -342,9 +342,9 @@ class HECPrepApp {
                 }
             });
 
-            // Accepte si 70% des éléments attendus sont présents
+            // Accepte si 60% des éléments attendus sont présents
             const matchPercentage = (matches / correctElements.length);
-            if (matchPercentage >= 0.7) {
+            if (matchPercentage >= 0.6) {
                 return true;
             }
         }

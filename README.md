@@ -5,7 +5,7 @@ Une application web de révision pour les étudiants en Prépa HEC, utilisant l'
 ## 🚀 Fonctionnalités
 
 - **Authentification locale** : Connexion simple avec pseudo
-- **100 questions hardcodées** : 50 Géopolitique + 50 Mathématiques
+- **80 questions hardcodées** : 40 Géopolitique + 40 Mathématiques
 - **Mélange QCM + Texte libre** : Deux formats de questions
 - **Algorithme SM-2** : Répétition espacée optimisée (4h → 1j → 3j)
 - **Révision agressive** : Calendrier court pour apprentissage rapide
@@ -79,7 +79,9 @@ Tout est sauvegardé en **localStorage** :
 
 ## 🎯 Questions
 
-### Géopolitique (50 questions)
+**80 questions hardcodées** (40 Géopolitique + 40 Mathématiques)
+
+### Géopolitique (40 questions)
 
 - Producteurs pétroliers
 - Géopolitique maritime
@@ -113,7 +115,7 @@ Tout est sauvegardé en **localStorage** :
 
 ## 📊 Statistiques
 
-- **Questions totales** : 100
+- **Questions totales** : 80
 - **Révisées aujourd'hui** : Tracker temps réel
 - **Réussite du jour** : % de bonnes réponses
 
