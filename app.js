@@ -142,8 +142,16 @@ class HECPrepApp {
                     <div class="question-text">${q.question}</div>
 
                     <div id="answerZone">
-                        ${this.renderAnswerZone(q)}
+                        ${this.renderAnswerZone(q, isAnswered)}
                     </div>
+
+                    ${isAnswered && this.lastAnswerCorrect !== undefined ? `
+                        <div style="margin-bottom: 15px;">
+                            <div class="feedback ${this.lastAnswerCorrect ? 'correct' : 'incorrect'}">
+                                ${this.lastAnswerCorrect ? '✅ Excellente réponse !' : `❌ Pas tout à fait. ${this.questionAttempts < 3 ? 'Tentez à nouveau !' : ''}`}
+                            </div>
+                        </div>
+                    ` : ''}
 
                     ${isAnswered ? `
                         <div class="attempts">
@@ -189,21 +197,33 @@ class HECPrepApp {
         setTimeout(() => this.focusAnswerInput(), 100);
     }
 
-    renderAnswerZone(q) {
+    renderAnswerZone(q, isAnswered = false) {
         if (q.type === 'qcm') {
             return `
                 <div class="options">
-                    ${q.options.map((option, idx) => `
-                        <div class="option" onclick="app.selectOption(${idx})" id="option-${idx}">
-                            ${option}
-                        </div>
-                    `).join('')}
+                    ${q.options.map((option, idx) => {
+                        let optionClass = 'option';
+                        if (isAnswered) {
+                            if (idx === q.correctAnswer) {
+                                optionClass += ' correct';
+                            } else if (idx === this.selectedOption && idx !== q.correctAnswer) {
+                                optionClass += ' incorrect';
+                            }
+                        }
+                        const clickHandler = isAnswered ? '' : `onclick="app.selectOption(${idx})"`;
+                        const selectedClass = idx === this.selectedOption ? ' selected' : '';
+                        return `
+                            <div class="${optionClass}${selectedClass}" ${clickHandler} id="option-${idx}">
+                                ${option}
+                            </div>
+                        `;
+                    }).join('')}
                 </div>
             `;
         } else {
             return `
                 <div class="input-zone">
-                    <input type="text" class="answer-input" id="textAnswer" placeholder="Tapez votre réponse..." />
+                    <input type="text" class="answer-input" id="textAnswer" placeholder="Tapez votre réponse..." ${isAnswered ? 'disabled' : ''} />
                 </div>
             `;
         }
@@ -267,6 +287,7 @@ class HECPrepApp {
         this.currentQuestion = QUESTIONS.find(q => q.id === questionId);
         this.questionAttempts = 0;
         this.questionHintsShown = 0;
+        this.selectedOption = undefined;
     }
 
     selectOption(idx) {
@@ -352,6 +373,7 @@ class HECPrepApp {
         }
 
         this.questionAttempts++;
+        this.lastAnswerCorrect = isCorrect;
 
         if (isCorrect) {
             // Bonne réponse - mettre à jour avec SM-2
